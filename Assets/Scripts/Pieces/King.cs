@@ -192,24 +192,28 @@ public class King : PieceThatCastles
             // Play the sound for hitting the board
             audioSource.PlayOneShot(pieceHitsBoard);
 
+            // A king only ever reaches column 2 or 6 on its own rank by
+            // castling (normal king moves are a single square). Move the rook
+            // FIRST, while the board still shows the pre-move position, because
+            // the castle helpers re-validate that the king's destination squares
+            // are still empty.
+            if (landingSquare.Y == _location.Y &&
+                landingSquare.X == GameController.QueensideKingColumn)
+            {
+                gameController.CastleQueenside(_color);
+            }
+            else if (landingSquare.Y == _location.Y &&
+                     landingSquare.X == GameController.KingsideKingColumn)
+            {
+                gameController.CastleKingside(_color);
+            }
+
             // Update the virtual board and the piece's own awareness
             gameController.BoardUpdate(null, _location);
             gameController.BoardUpdate(this, landingSquare);
             _location = landingSquare;
             CenterPieceOnSquare();
-            
-            if (_moveSquares[landingSquare] == SquareType.Move &&
-                landingSquare.X == gameController.QueensideCastleColumn)
-            {
-                gameController.CastleQueenside(_color);
-            }
-            else if (CheckLegalMove(landingSquare) == true &&
-                 _moveSquares[landingSquare] == SquareType.Move &&
-                 landingSquare.X == gameController.KingsideCastleColumn)
-            {
-                gameController.CastleKingside(_color);
-            }
-            
+
             gameController.SwitchTurn();
         }
         else

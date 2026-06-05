@@ -6,8 +6,9 @@ hint for delegating each task to an appropriately-sized agent (Haiku for
 mechanical work, Sonnet for templated logic, Opus reserved for the rule-critical
 logic where a wrong answer is expensive to debug).
 
-> Status as of 2026-06-04, branch `ImplementCastle`. No code has been changed by
-> this plan yet — it is a reference.
+> Status as of 2026-06-04, branch `ImplementCastle`. Phase 0 complete and Phase 1
+> (castling) implemented; both await a Unity-editor compile + playtest. See the
+> per-phase status notes below.
 
 ## Verified bugs / gaps found during review
 
@@ -28,6 +29,20 @@ These are confirmed by reading the source, not speculation:
    `PurgeEnPassant`) but the capture-target square and passed-pawn removal look
    incomplete.
 6. Pawn promotion, checkmate/stalemate, and draw conditions do not exist yet.
+7. **Broken equality contract in `BoardCoords`.** `GetHashCode()` returns the
+   reference-based `base.GetHashCode()` while `==` / `Equals` are value-based, so
+   `Dictionary<BoardCoords,…>` lookups (e.g. `_moveSquares[landingSquare]` at
+   `King.cs:201`) key by reference, not value. `List<BoardCoords>.Contains` is
+   unaffected. One-line fix (`return _x * 8 + _y;`) but it changes
+   currently-"working" dictionary behavior, so playtest on its own. —
+   `Assets/Scripts/Types/BoardCoords.cs:135`
+8. **Pawns don't control empty diagonals.** `Pawn.CheckThreatSquares` only
+   records a threat square when the diagonal is occupied by an enemy, so empty
+   pawn-guarded squares are in no control list and a king can move onto one —
+   into check, uncaught. Distinct from the Phase 2 ordering fix: the pawn must
+   record both diagonals as controlled regardless of occupancy, without leaking
+   into pawn capture-move validation (which keys off occupied threat squares). —
+   `Assets/Scripts/Pieces/Pawn.cs:126`
 
 ## Phases
 
@@ -38,11 +53,36 @@ These are confirmed by reading the source, not speculation:
 | Wire `_isWhiteKingChecked` / `_isBlackKingChecked` in `ReSync` | Sonnet | Localized logic, clear intent |
 | Fix pawn-attack squares feeding the check-square lists | Opus (inline) | Subtle; everything downstream depends on the check-square model |
 
+> **Phase 0 status (2026-06-04): done (code), pending Unity playtest.** Bug 4
+> fixed (`Piece.cs:61`); bugs 1 & 3 fixed together by reworking
+> `GameController.ReSync` so every piece feeds its `ThreatSquares` into the
+> per-side controlled-square lists and the check booleans are set once the lists
+> are complete. Carryover for Phase 2: the castling gate reads `IsKingChecked`
+> mid-`ReSync`, so it sees last-ply check state. Bug 7 left unfixed pending its
+> own playtest.
+
 ### Phase 1 — Finish castling (current branch)
 | Task | Model | Why |
 |------|-------|-----|
 | Verify through-check squares + rook `IsFirstMove` gating | Sonnet | Logic exists; needs careful read-through |
 | Manual verify in Unity (king + rook move together) | Human / `/verify` | Needs the editor/headset |
+
+> **Phase 1 status (2026-06-04): implemented, pending Unity playtest.** The
+> read-through found castling could not work — six interlocking bugs, now fixed:
+> (A) `King.HandleBoardCollision` compared the king's landing column against the
+> rook's destination columns (3/5) instead of the king's (2/6), so the trigger
+> never fired; (B) `CanCastle*` passed the king's own color to `IsSquareChecked`,
+> testing whether *friendly* pieces controlled the path (king controls d1/f1 →
+> castle denied) — now passes the opponent's color; (C) the castle helpers
+> re-validated after the king occupied the destination square → now the rook
+> moves first, while the board still shows the pre-move position; (D)
+> `CanCastleQueenside` over-checked the b-file (col 1) for attack — removed; (E)
+> `Rook.MoveAfterCastle` never called `BoardUpdate` → virtual board desync, now
+> fixed (also clears the rook's `_isFirstMove`); (F) `CanCastle*` could NRE on a
+> null rook square — now a safe `is Rook` pattern. Added `KingsideKingColumn` /
+> `QueensideKingColumn` constants. Known benign carryover: the king's
+> `_isFirstMove` is cleared one `ReSync` late (pre-existing, not exploitable in
+> turn order).
 
 ### Phase 2 — Legal-move filtering (the hard core)
 | Task | Model | Why |

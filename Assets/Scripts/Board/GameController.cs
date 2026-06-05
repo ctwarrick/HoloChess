@@ -13,6 +13,10 @@ public class GameController : MonoBehaviour
     public const int QueensideCastle = 3;
     public const int KingsideRookColumn = 7;
     public const int QueensideRookColumn = 0;
+    // The king's destination columns when castling. (KingsideCastle /
+    // QueensideCastle above are the rook's destination columns.)
+    public const int KingsideKingColumn = 6;
+    public const int QueensideKingColumn = 2;
     #endregion
 
     #region Fields
@@ -320,41 +324,33 @@ public class GameController : MonoBehaviour
     public bool CanCastleQueenside(Color color)
     {
         int y = FindBackRow(color);
+        Color opponent = color == Color.White ? Color.Black : Color.White;
 
-        if (ReturnPiece(new BoardCoords(0, y)).GetType().Name == "Rook" &&
-            ReturnPiece(new BoardCoords(1, y)) == null &&
-            ReturnPiece(new BoardCoords(2, y)) == null &&
-            ReturnPiece(new BoardCoords(3, y)) == null &&
-            IsSquareChecked(new BoardCoords(1, y), color) == false &&
-            IsSquareChecked(new BoardCoords(2, y), color) == false &&
-            IsSquareChecked(new BoardCoords(3, y), color) == false)
-        {
-            Rook testRook = ReturnPiece(new BoardCoords(0, y)) as Rook;
-            if (testRook.IsFirstMove == true)
-            {
-                return true;
-            }
-        }
-        return false;
+        // The b-file square (column 1) only has to be empty so the rook can
+        // pass; the king never travels through it, so it need not be free of
+        // attack. The king's path is e -> d -> c (columns 4, 3, 2).
+        return ReturnPiece(new BoardCoords(0, y)) is Rook rook &&
+               rook.IsFirstMove == true &&
+               ReturnPiece(new BoardCoords(1, y)) == null &&
+               ReturnPiece(new BoardCoords(2, y)) == null &&
+               ReturnPiece(new BoardCoords(3, y)) == null &&
+               IsSquareChecked(new BoardCoords(2, y), opponent) == false &&
+               IsSquareChecked(new BoardCoords(3, y), opponent) == false;
     }
 
     public bool CanCastleKingside(Color color)
     {
         int y = FindBackRow(color);
+        Color opponent = color == Color.White ? Color.Black : Color.White;
 
-        if (ReturnPiece(new BoardCoords(5, y)) == null &&
-            ReturnPiece(new BoardCoords(6, y)) == null &&
-            IsSquareChecked(new BoardCoords(5, y), color) == false &&
-            IsSquareChecked(new BoardCoords(6, y), color) == false &&
-            ReturnPiece(new BoardCoords(7, y)).GetType().Name == "Rook")
-        {
-            Rook testRook = ReturnPiece(new BoardCoords(7, y)) as Rook;
-            if (testRook.IsFirstMove == true)
-            {
-                return true;
-            }
-        }
-        return false;
+        // The king's path is e -> f -> g (columns 4, 5, 6); f and g must be
+        // empty and unattacked by the opponent.
+        return ReturnPiece(new BoardCoords(7, y)) is Rook rook &&
+               rook.IsFirstMove == true &&
+               ReturnPiece(new BoardCoords(5, y)) == null &&
+               ReturnPiece(new BoardCoords(6, y)) == null &&
+               IsSquareChecked(new BoardCoords(5, y), opponent) == false &&
+               IsSquareChecked(new BoardCoords(6, y), opponent) == false;
     }
 
     /// <summary>

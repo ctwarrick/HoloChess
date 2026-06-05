@@ -51,7 +51,12 @@ public class Rook : PieceThatCastles
     /// <param name="square"></param>
     public void MoveAfterCastle(BoardCoords square)
     {
+        // Keep the virtual board in sync — the rook is being moved directly
+        // rather than through a collision, so nothing else updates it.
+        gameController.BoardUpdate(null, _location);
+        gameController.BoardUpdate(this, square);
         _location = square;
+        _isFirstMove = false;
         CenterPieceOnSquare();
     }
 }
