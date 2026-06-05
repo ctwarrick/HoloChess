@@ -38,10 +38,15 @@ You can move pieces by either grabbing them directly or using far manipulation v
 * Bugfix - enable mesh colliders on Black's king and bishops
 
 ## What Isn't Implemented Yet
-* Castling
-* Check
-* Checkmate
+* Castling (in progress)
+* Check detection
+* Checkmate / stalemate
+* En passant (partially scaffolded)
+* Pawn promotion
+* Draw conditions (50-move, threefold repetition, insufficient material)
 * Hiding the debug console
+
+See `PLAN.md` for the full roadmap to legal chess.
 
 ## Attribution
 Mixed Reality Toolkit is copyright Microsoft Corporation, licensed under the MIT License.

@@ -245,7 +245,6 @@ public abstract class Piece : MonoBehaviour
         _moveSquares = new Dictionary<BoardCoords, SquareType>();
         _threatSquares = new Dictionary<BoardCoords, SquareType>();
 
-
         // Obviously you're not captured or active to start out
         _isCaptured = false;
         _isActive = false;
@@ -387,7 +386,7 @@ public abstract class Piece : MonoBehaviour
     {
         if (boardCoords.X >= 0 && 
             boardCoords.Y >= 0 &&
-            (squareType == SquareType.Move || squareType == SquareType.Castle))
+            (squareType == SquareType.Move))
         {
             _moveSquares.Add(boardCoords, (SquareType)squareType);
         }
@@ -468,7 +467,7 @@ public abstract class Piece : MonoBehaviour
         }
     }
 
-    private void MovePiece(BoardCoords landingSquare)
+    protected void MovePiece(BoardCoords landingSquare)
     {
         gameController.BoardUpdate(null, _location);
         gameController.BoardUpdate(this, landingSquare);

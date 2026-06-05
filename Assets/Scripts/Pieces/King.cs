@@ -156,12 +156,12 @@ public class King : PieceThatCastles
     {
         if (gameController.CanCastleQueenside(_color) == true)
         {
-            AddMoveSquare(new BoardCoords(2, _location.Y), SquareType.Castle);
+            AddMoveSquare(new BoardCoords(2, _location.Y), SquareType.Move);
         }
         
         if (gameController.CanCastleKingside(_color) == true)
         {
-            AddMoveSquare(new BoardCoords(6, _location.Y), SquareType.Castle);
+            AddMoveSquare(new BoardCoords(6, _location.Y), SquareType.Move);
         }
     }
 
@@ -198,13 +198,13 @@ public class King : PieceThatCastles
             _location = landingSquare;
             CenterPieceOnSquare();
             
-            if (_moveSquares[landingSquare] == SquareType.Castle &&
+            if (_moveSquares[landingSquare] == SquareType.Move &&
                 landingSquare.X == gameController.QueensideCastleColumn)
             {
                 gameController.CastleQueenside(_color);
             }
             else if (CheckLegalMove(landingSquare) == true &&
-                 _moveSquares[landingSquare] == SquareType.Castle &&
+                 _moveSquares[landingSquare] == SquareType.Move &&
                  landingSquare.X == gameController.KingsideCastleColumn)
             {
                 gameController.CastleKingside(_color);

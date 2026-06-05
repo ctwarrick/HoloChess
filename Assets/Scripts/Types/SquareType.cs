@@ -19,11 +19,6 @@ public enum SquareType
     /// </summary>
     Move,
     /// <summary>
-    /// A square to which a king can castle, split out from "move" because you can't capture a 
-    /// piece when castling.
-    /// </summary>
-    Castle,
-    /// <summary>
     /// A square with a piece of the same color on it.  Stops movement.
     /// </summary>
     Friendly
