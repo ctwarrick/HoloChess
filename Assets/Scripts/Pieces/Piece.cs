@@ -58,7 +58,7 @@ public abstract class Piece : MonoBehaviour
         get { return _location; }
         set
         {
-            if (value.X >= 0 && value.X <= 7 && value.Y >= 0 && value.Y >= 7)
+            if (value.X >= 0 && value.X <= 7 && value.Y >= 0 && value.Y <= 7)
             {
                 _location = value;
             }

@@ -117,3 +117,23 @@ Nuget.config*
 .DS_Store
 Bug List.txt
 Assets/Fullsize
+
+# ===================== #
+# Agentic development   #
+# ===================== #
+# Claude Code: keep shared config tracked (settings.json, AGENTS.md, CLAUDE.md,
+# ); ignore only personal/local overrides and transient agent state.
+.claude/settings.local.json
+.claude/*.local.json
+PLAN.md
+
+# Other AI assistants' local state (harmless if unused)
+.aider*
+.cursor/
+.windsurf/
+.codeium/
+
+# Secrets/environment an agent might scaffold — never commit these
+.env
+.env.*
+!.env.example

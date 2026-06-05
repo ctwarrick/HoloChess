@@ -155,53 +155,77 @@ public class GameController : MonoBehaviour
         _whiteCheckSquares.Clear();
         _blackCheckSquares.Clear();
 
-        // Re-sync piece awareness
+        var whiteKingSquare = new BoardCoords();
+        var blackKingSquare = new BoardCoords();
+
+        // Re-sync piece awareness and rebuild the squares each side controls.
         for (int x = 0; x <= 7; x++)
         {
             for (int y = 0; y <= 7; y++)
             {
-                if (_virtualBoard[x, y] != null)
-                {
-                    _virtualBoard[x, y].UpdateActionSquares();
+                Piece piece = _virtualBoard[x, y];
 
-                    // Add attacked squares to list of checked squares for each side
-                    foreach (KeyValuePair<BoardCoords, SquareType> kvp in
-                                     _virtualBoard[x, y].MoveSquares)
+                if (piece == null)
+                {
+                    continue;
+                }
+
+                piece.UpdateActionSquares();
+
+                // Remember where the kings are so we can flag check below, once
+                // both sides' controlled squares have been fully built.
+                if (piece is King)
+                {
+                    if (piece.Color == Color.White)
                     {
-                        if (_virtualBoard[x, y] is Pawn pawn)
-                        {
-                            if (kvp.Value == SquareType.Attack || kvp.Value == SquareType.Check)
-                            {
-                                if (pawn.Color == Color.Black &&
-                                    _blackCheckSquares.Contains(kvp.Key) == false) 
-                                {
-                                    _blackCheckSquares.Add(kvp.Key);
-                                }
-                                else if (pawn.Color == Color.White &&
-                                         _whiteCheckSquares.Contains(kvp.Key) == false)
-                                {
-                                    _whiteCheckSquares.Add(kvp.Key);
-                                }
-                            }
-                        }
-                        else
-                        {
-                            if (kvp.Value == SquareType.Move || kvp.Value == SquareType.Attack)
-                            {
-                                if (_virtualBoard[x, y].Color == Color.Black)
-                                {
-                                    _blackCheckSquares.Add(kvp.Key);
-                                }
-                                else
-                                {
-                                    _whiteCheckSquares.Add(kvp.Key);
-                                }
-                            }
-                        }
+                        whiteKingSquare = piece.Location;
+                    }
+                    else
+                    {
+                        blackKingSquare = piece.Location;
+                    }
+                }
+
+                // Add every square this piece controls to its side's list, so the
+                // opposing king cannot move into it.
+                List<BoardCoords> controlled = piece.Color == Color.White
+                    ? _whiteCheckSquares
+                    : _blackCheckSquares;
+
+                foreach (BoardCoords square in GetControlledSquares(piece))
+                {
+                    if (controlled.Contains(square) == false)
+                    {
+                        controlled.Add(square);
                     }
                 }
             }
         }
+
+        // A king is in check when its own square is controlled by the opponent.
+        _isWhiteKingChecked =
+            whiteKingSquare.X >= 0 && _blackCheckSquares.Contains(whiteKingSquare);
+        _isBlackKingChecked =
+            blackKingSquare.X >= 0 && _whiteCheckSquares.Contains(blackKingSquare);
+    }
+
+    /// <summary>
+    /// Returns every square a piece controls for king-safety purposes. All pieces
+    /// control the squares they threaten (their ThreatSquares). Non-pawns also
+    /// control the empty squares they can move to. A pawn does NOT control the
+    /// square directly ahead of it, so a pawn's MoveSquares are deliberately
+    /// excluded.
+    /// </summary>
+    private static List<BoardCoords> GetControlledSquares(Piece piece)
+    {
+        var squares = new List<BoardCoords>(piece.ThreatSquares.Keys);
+
+        if (piece is Pawn == false)
+        {
+            squares.AddRange(piece.MoveSquares.Keys);
+        }
+
+        return squares;
     }
 
 #nullable enable
